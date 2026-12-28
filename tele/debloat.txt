@@ -31,6 +31,11 @@ com.rtve.androidtv                           # RTVE Play
 com.antena3.atresplayer.tv                   # Atresplayer
 com.disney.disneyplus                        # Disney+
 
+# Owner's choice (2026-12-28): never used, and they start by themselves on every power-on
+com.spotify.tv.android                       # Spotify: 14 s of CPU and 180 MB at boot
+org.jellyfin.androidtv                       # Jellyfin
+com.wbd.stream                               # HBO Max
+
 # Owner keeps: com.google.android.katniss + com.google.android.tv.assistant (mic button),
 # com.google.android.apps.mediashell (Chromecast), system updates (com.google.android.gms, vending).
 

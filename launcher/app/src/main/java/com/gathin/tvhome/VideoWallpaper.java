@@ -3,6 +3,7 @@ package com.gathin.tvhome;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.media.MediaPlayer;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -27,6 +28,8 @@ final class VideoWallpaper implements SurfaceHolder.Callback {
     private static final String TAG = "TvHome.Video";
     /** The scrim over the video: 35 % black. */
     private static final int SCRIM = 0x59000000;
+    /** Right after power-on every app starts at once: until this long after boot the poster stands in for the video. */
+    private static final long BOOT_QUIET_MS = 90_000L;
 
     private final SurfaceView view;
     private final View scrim;
@@ -36,6 +39,7 @@ final class VideoWallpaper implements SurfaceHolder.Callback {
     private SurfaceHolder holder;
     private MediaPlayer player;
     private boolean active;
+    private final Runnable playLater = this::play;
 
     VideoWallpaper(Context context, FrameLayout root, File file, Supplier<Drawable> picture) {
         this.file = file;
@@ -73,11 +77,18 @@ final class VideoWallpaper implements SurfaceHolder.Callback {
     /** Home is not in front, or is gone: free the decoder. */
     void stop() {
         active = false;
+        view.removeCallbacks(playLater);
         release();
     }
 
     private void play() {
         if (!active || player != null || holder == null) return;
+        long wait = BOOT_QUIET_MS - SystemClock.elapsedRealtime();
+        if (wait > 0) {
+            view.removeCallbacks(playLater);
+            view.postDelayed(playLater, wait);
+            return;
+        }
         MediaPlayer p = new MediaPlayer();
         player = p;
         try {

@@ -4050,6 +4050,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private static final long CONTINUE_REFRESH_MS = 15 * 60 * 1000L;
     /** After a cold start: how long after the first frame the network work waits (Trakt, the clock reading), and the key quiet time. */
     private static final long COLD_NETWORK_MS = 15_000L, COLD_WEATHER_MS = 10_000L, KEY_QUIET_MS = 2_000L;
+    /** Trakt waits until this long after power-on, when the apps that start with the TV are done. */
+    private static final long BOOT_NETWORK_MS = 75_000L;
 
     /** Milliseconds to hold off network work: the rest of the cold-start hold, or the key quiet time; 0 to go ahead. */
     private long quietWait(long coldHoldMs) {
@@ -4107,7 +4109,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // Not linked yet: try again on the next resume instead of waiting out the 15 minutes.
         if (!TraktClient.hasToken(this)) return;
         // The cache is already on screen. Cold start: no network until 15 s after the first frame, nor within 2 s of a key.
-        long wait = quietWait(COLD_NETWORK_MS);
+        long wait = Math.max(quietWait(COLD_NETWORK_MS), BOOT_NETWORK_MS - now);
         if (wait > 0) {
             handler.removeCallbacks(continueRetry);
             handler.postDelayed(continueRetry, wait);
